@@ -1,7 +1,7 @@
 import 'dotenv/config'
 import express from 'express';
 import { connectDb } from './config/db.js';
-import { router } from './graph/router.agent.js';
+import router from './route/agent.route.js';
 
 const port = process.env.PORT || 3000;
 

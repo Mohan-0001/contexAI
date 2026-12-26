@@ -5,4 +5,4 @@ const router = express.Router();
 
 router.post("/chat", agent);
 
-return router;
+export default router;

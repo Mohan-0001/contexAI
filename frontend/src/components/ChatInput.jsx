@@ -10,8 +10,8 @@ function ChatInput() {
 
   const handleSendMessage = async() => {
     const payload = {
+      prompt: value.trim(),
       conversationId: selectedConversation?._id,
-      message: value.trim()
     }
     const data = await sendMessage(payload);
   }

@@ -1,4 +1,5 @@
-import { graph } from "../graph/graph";
+import axios from "axios";
+import { graph } from "../graph/graph.js";
 
 export const agent = async (req, res) => {
     try {
@@ -9,7 +10,7 @@ export const agent = async (req, res) => {
         });
 
         const result = await graph.invoke({
-            graph, conversationId
+            prompt, conversationId
         })
 
         const response = result.aiResponse
