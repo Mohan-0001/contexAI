@@ -115,14 +115,18 @@ export const saveMessage = async (req, res) => {
 
 export const getMessages = async (req, res) => {
     try {
-        const { conversationId } = req.params.conversationId;
+        const { conversationId } = req.params;
+
+        if (!conversationId) {
+            return res.status(200).json({ messages: [] });
+        }
 
         const messages = await Message.find({
             conversationId,
-        }).sort({ updatedAt: -1 })
+        }).sort({ createdAt: 1 });
 
-        return res.status(200).json({ messages })
+        return res.status(200).json({ messages });
     } catch (error) {
-        return res.status(500).json(`get messages error - ${error}`)
+        return res.status(500).json(`get messages error - ${error}`);
     }
 }

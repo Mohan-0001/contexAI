@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react'
 import {
     Coins,
+    LogIn,
     LogOut,
     MessageSquare,
     PanelLeftIcon,
@@ -22,7 +23,7 @@ import {
 import { logout } from '../features/logOut'
 import { setUserData } from '../redux/userSlice'
 
-function SideBar() {
+function SideBar({ onLoginClick }) {
     const [collapse, setCollapse] = useState(false)
     const [imageError, setImageError] = useState(false)
 
@@ -220,8 +221,8 @@ function SideBar() {
                         </button>
                     )}
 
-                    {/* Logout */}
-                    {userData && (
+                    {/* Login / Logout */}
+                    {userData ? (
                         <button
                             type="button"
                             title="Logout"
@@ -237,6 +238,23 @@ function SideBar() {
                             "
                         >
                             <LogOut size={17} />
+                        </button>
+                    ) : (
+                        <button
+                            type="button"
+                            title="Login"
+                            onClick={onLoginClick}
+                            className="
+                                flex items-center justify-center
+                                w-9 h-9 rounded-xl
+                                text-indigo-400
+                                bg-indigo-500/10
+                                hover:bg-indigo-500/20
+                                transition-all duration-200
+                                cursor-pointer
+                            "
+                        >
+                            <LogIn size={17} />
                         </button>
                     )}
                 </div>
@@ -490,12 +508,15 @@ function SideBar() {
                     ) : (
                         <button
                             type="button"
+                            onClick={onLoginClick}
                             className="
                                 w-full px-3 py-2.5 rounded-xl
                                 text-sm font-medium text-slate-200
                                 bg-white/[0.05]
                                 border border-white/[0.06]
-                                hover:bg-white/[0.08]
+                                hover:bg-indigo-500/15
+                                hover:border-indigo-500/30
+                                hover:text-white
                                 transition-colors duration-200
                                 cursor-pointer
                             "

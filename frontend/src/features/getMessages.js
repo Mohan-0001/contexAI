@@ -1,12 +1,12 @@
 import api from "../../utils/axios"
 
-const getMessages = async(conversationId) => {
+const getMessages = async (conversationId) => {
     try {
-        const {data} = api.get(`/api/chat/get-messages/:${conversationId}`);
-        return data;
+        const { data } = await api.get(`/api/chat/get-messages/${conversationId}`);
+        return Array.isArray(data) ? data : (data?.messages ?? []);
     } catch (error) {
         console.log(error);
-        return []
+        return [];
     }
 }
 
