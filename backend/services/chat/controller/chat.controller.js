@@ -1,5 +1,5 @@
-import Conversation from "../model/conversation.model";
-import Message from "../model/message.model";
+import Conversation from "../model/conversation.model.js";
+import Message from "../model/message.model.js";
 
 export const createConversation = async (req, res) => {
     try {

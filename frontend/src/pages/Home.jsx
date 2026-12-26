@@ -4,6 +4,9 @@ import api from "../../utils/axios.js"
 import { FcGoogle } from "react-icons/fc"
 import { useDispatch, useSelector } from "react-redux"
 import { setUserData } from "../redux/userSlice.js"
+import SideBar from "../components/SideBar.jsx"
+import ChatArea from "../components/ChatArea.jsx"
+import Artifact from "../components/Artifact.jsx"
 
 const Home = () => {
 
@@ -27,15 +30,23 @@ const Home = () => {
   }
 
 
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur">
-      {
-        !userData &&
+    <div
+      className={`fixed inset-0 z-50 flex items-center justify-center ${!userData ? "bg-black/60 backdrop-blur-sm" : "bg-transparent"
+        }`}
+    >
+      <SideBar />
+      <ChatArea />
+      <Artifact />
+
+      {!userData && (
         <div className="w-[340px] rounded-2xl border border-white/[0.08] bg-[#13151c] p-7 flex flex-col gap-5">
           <div className="flex flex-col gap-1">
             <h2 className="text-[17px] font-semibold tracking-tight text-slate-100">
               Welcome to CortexAI
             </h2>
+
             <p className="text-[13px] text-slate-500">
               Please login to continue using the app.
             </p>
@@ -50,10 +61,10 @@ const Home = () => {
             <span>Continue With Google</span>
           </button>
         </div>
-
-      }
+      )}
     </div>
-  )
+  );
+
 }
 
 export default Home
