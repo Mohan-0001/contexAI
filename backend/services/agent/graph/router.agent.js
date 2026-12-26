@@ -59,7 +59,7 @@ Do not include any explanation or extra text.
 User Query : ${state.prompt}
     `
 
-    const response = await router.invoke(prompt);
+    const response = await llm.invoke(prompt);
 
     console.log(response);
     

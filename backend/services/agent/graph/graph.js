@@ -40,7 +40,7 @@ workflow.addConditionalEdges("router", (state) => {
             return "vision"
     
         default:
-            "chat";
+            return "chat";
     }
 }, {
     chat: "chat",

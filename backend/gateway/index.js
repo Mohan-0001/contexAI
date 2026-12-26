@@ -6,11 +6,14 @@ import cors from 'cors'
 import { getCurrentUser } from './controller/user.controller.js';
 import protect from './middleware/auth.middleware.js';
 import { proxyWithHeader } from './utils/proxyWithHeader.js';
+import morgan from 'morgan';
 dotenv.config();
 
 const port = process.env.PORT || 3000;
 
 const app = express();
+
+app.use(morgan("dev"))
 
 app.use(cors({
     origin: process.env.FRONTEND_URL,
