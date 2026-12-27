@@ -1,4 +1,4 @@
-import { Paperclip, Mic, Send } from 'lucide-react'
+import { Paperclip, Mic, Send, Zap, MessageSquare, Code2, Presentation, Image, Globe, FileText } from 'lucide-react'
 import { useState } from 'react'
 import sendMessage from '../features/sendMessage'
 import { createConversation } from '../features/createConversation'
@@ -35,6 +35,7 @@ const buildConversationTitle = (text, maxLength = 32) => {
 function ChatInput({ value: controlledValue, setValue: setControlledValue }) {
   const [internalValue, setInternalValue] = useState('')
   const [isSending, setIsSending] = useState(false)
+  const [selectedAgent, setSelectedAgent] = useState('Auto')
   const { selectedConversation } = useSelector((state) => state.conversation)
   const dispatch = useDispatch()
 
@@ -104,10 +105,18 @@ function ChatInput({ value: controlledValue, setValue: setControlledValue }) {
       const data = await sendMessage({
         prompt: trimmed,
         conversationId: activeConversationId,
+        agent: selectedAgent.toLowerCase(),
       })
 
       if (data !== null && data !== undefined) {
-        dispatch(addMessage({ role: 'assistant', content: data }))
+        const isStructured = typeof data === 'object' && !Array.isArray(data)
+        dispatch(
+          addMessage({
+            role: 'assistant',
+            content: isStructured ? (data.answer ?? '') : data,
+            images: isStructured && Array.isArray(data.images) ? data.images : [],
+          })
+        )
       }
     } finally {
       setIsSending(false)
@@ -121,9 +130,80 @@ function ChatInput({ value: controlledValue, setValue: setControlledValue }) {
     }
   }
 
+
+  const agents = [
+    {
+      id: "auto",
+      icon: Zap,
+      label: "Auto",
+    },
+
+    {
+      id: "chat",
+      icon: MessageSquare,
+      label: "Chat",
+    },
+
+    {
+      id: "coding",
+      icon: Code2,
+      label: "Coding",
+    },
+
+    {
+      id: "pdf",
+      icon: FileText,
+      label: "PDF",
+    },
+
+    {
+      id: "ppt",
+      icon: Presentation, // currently being typed as `pre` with autocomplete open
+      label: "PPT",
+    },
+
+    {
+      id: "image", // partially covered by autocomplete
+      icon: Image, // partially covered by autocomplete
+      label: "Image", // partially covered by autocomplete
+    },
+
+    {
+      id: "search", // partially covered by autocomplete
+      icon: Globe, // partially covered by autocomplete
+      label: "Search", // partially covered by autocomplete
+    },
+  ];
+
+
   return (
     <div className="w-full shrink-0 px-3 md:px-5 py-4 border-t border-white/[0.06] bg-[#0d0f14]">
       <div className="max-w-4xl mx-auto flex flex-col gap-2 bg-white/[0.03] border border-white/[0.07] focus-within:border-indigo-500/40 rounded-2xl px-4 pt-3.5 pb-3 transition-colors duration-150">
+        <div className="flex w-[80%] gap-2 pr-2 flex-wrap">
+          {agents.map((agent) => {
+            const isActive = selectedAgent === agent.label;
+            const Icon = agent.icon;
+            return (
+              <div
+                onClick={() => setSelectedAgent(agent.label)}
+                className={`flex-shrink-0 cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium border transition-all ${isActive
+                  ? "bg-gradient-to-r from-indigo-500 to-violet-600 text-white border-[0_1px_8px_rgba(99,102,241,.35)]" // shadow-[...] clipped on right edge
+                  : "bg-white/[0.03] text-slate-400 border-white/[0.06] hover:bg-white/" // hover target clipped by PiP overlay
+                  }`}
+              >
+                <Icon
+                  size={14}
+                  className={
+                    isActive
+                      ? "text-white"
+                      : "text-slate-500"
+                  }
+                />
+                {agent.label}
+              </div>
+            );
+          })}
+        </div>
         <textarea
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -161,11 +241,10 @@ function ChatInput({ value: controlledValue, setValue: setControlledValue }) {
             disabled={!canSend}
             onClick={handleSendMessage}
             aria-label="Send message"
-            className={`flex items-center justify-center w-8 h-8 rounded-lg border-none transition-all duration-150 ${
-              canSend
-                ? 'bg-gradient-to-br from-indigo-500 to-violet-700 hover:brightness-110 text-white cursor-pointer'
-                : 'bg-white/[0.05] text-slate-600 cursor-not-allowed'
-            }`}
+            className={`flex items-center justify-center w-8 h-8 rounded-lg border-none transition-all duration-150 ${canSend
+              ? 'bg-gradient-to-br from-indigo-500 to-violet-700 hover:brightness-110 text-white cursor-pointer'
+              : 'bg-white/[0.05] text-slate-600 cursor-not-allowed'
+              }`}
           >
             <Send size={15} />
           </button>

@@ -1,6 +1,14 @@
 import { getModel } from "../config/models.js"
 
 export const router = async (state) => {
+
+    if(state.agent && state.agent !== "auto"){
+        return {
+        ...state,
+        agent: state.agent
+    }
+    }
+
     const llm = getModel("router");
     const prompt = `
     You are an agent router.

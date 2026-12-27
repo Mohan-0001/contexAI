@@ -4,16 +4,36 @@ import { getMessages } from "../utils/getMessages.js";
 import { getMemory } from "../config/memory.js";
 
 export const chatAgent = async (state) => {
+
     const model = getModel("chat");
-        
+
     const rawHistory = await getMemory(state.conversationId);
 
     const history = Array.isArray(rawHistory)
-    ? rawHistory
-    : rawHistory?.messages ?? [];
+        ? rawHistory
+        : rawHistory?.messages ?? [];
+
+    const searchContext = state.searchResults
+        ? `
+            Web Search Results:
+
+            ${typeof state.searchResults === "string"
+                ? state.searchResults
+                : JSON.stringify(state.searchResults, null, 2)}
+
+            Answer the user using only the above search results.
+            `
+        : "";
 
     const systemPrompt = `
         You are CortexAI, an intelligent AI assistant.
+        
+        ${searchContext}
+
+        If searchContext exists:
+
+        - Use search results to answer.
+        - Do not mention internal tools.
 
         Rules:
 
@@ -34,12 +54,12 @@ export const chatAgent = async (state) => {
 
     const messages = [
         new SystemMessage(systemPrompt)
-    ] ;
+    ];
 
     history.forEach(msg => {
-        if(msg.role == "user"){
-            messages.push( new HumanMessage(msg.content))
-        }else{
+        if (msg.role == "user") {
+            messages.push(new HumanMessage(msg.content))
+        } else {
             messages.push(new AIMessage(msg.content))
         }
     });

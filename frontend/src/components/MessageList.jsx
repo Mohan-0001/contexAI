@@ -42,7 +42,12 @@ function MessageList({ onSelectPrompt }) {
       ) : (
         <div className="max-w-4xl mx-auto w-full flex flex-col gap-5">
           {messageList.map((msg, i) => (
-            <MessageBubble key={msg?._id ?? i} role={msg?.role} content={msg?.content} />
+            <MessageBubble
+              key={msg?._id ?? i}
+              role={msg?.role}
+              content={msg?.content}
+              images={msg?.images}
+            />
           ))}
           <div ref={endRef} />
         </div>
