@@ -1,8 +1,36 @@
 import { Paperclip, Mic, Send } from 'lucide-react'
 import { useState } from 'react'
 import sendMessage from '../features/sendMessage'
+import { createConversation } from '../features/createConversation'
+import { updateConversation } from '../features/updateConversation'
 import { useDispatch, useSelector } from 'react-redux'
 import { addMessage } from '../redux/messageSlice'
+import {
+  addConversation,
+  setConversationTitle,
+  setSelectedConversation,
+  setSkipFetchConversationId,
+} from '../redux/conversationSlice'
+
+const buildConversationTitle = (text, maxLength = 32) => {
+  const normalized = text.trim().replace(/\s+/g, ' ')
+  if (!normalized) return 'New Chat'
+  if (normalized.length <= maxLength) return normalized
+
+  const words = normalized.split(' ')
+  let title = ''
+  for (const word of words) {
+    const candidate = title ? `${title} ${word}` : word
+    if (candidate.length > maxLength) break
+    title = candidate
+  }
+
+  if (!title) {
+    return `${normalized.slice(0, maxLength - 3).trimEnd()}...`
+  }
+
+  return `${title}...`
+}
 
 function ChatInput({ value: controlledValue, setValue: setControlledValue }) {
   const [internalValue, setInternalValue] = useState('')
@@ -13,23 +41,71 @@ function ChatInput({ value: controlledValue, setValue: setControlledValue }) {
   const value = controlledValue !== undefined ? controlledValue : internalValue
   const setValue = setControlledValue !== undefined ? setControlledValue : setInternalValue
 
-  const canSend = Boolean(value.trim()) && Boolean(selectedConversation?._id) && !isSending
+  const canSend = Boolean(value.trim()) && !isSending
 
   const handleSendMessage = async () => {
     const trimmed = value.trim()
-    if (!trimmed || !selectedConversation?._id || isSending) return
+    if (!trimmed || isSending) return
 
-    const payload = {
-      prompt: trimmed,
-      conversationId: selectedConversation._id,
-    }
-
-    dispatch(addMessage({ role: 'user', content: trimmed }))
+    const generatedTitle = buildConversationTitle(trimmed)
     setValue('')
     setIsSending(true)
 
     try {
-      const data = await sendMessage(payload)
+      let activeConversationId = selectedConversation?._id
+
+      if (!activeConversationId) {
+        const createdRes = await createConversation()
+        const created = createdRes?.conversation ?? (createdRes?._id ? createdRes : null)
+
+        if (createdRes?.success === false || !created?._id) {
+          setValue(trimmed)
+          return
+        }
+
+        const conversationWithTitle = { ...created, title: generatedTitle }
+        activeConversationId = created._id
+
+        dispatch(setSkipFetchConversationId(created._id))
+        dispatch(addConversation(conversationWithTitle))
+        dispatch(setSelectedConversation(conversationWithTitle))
+        dispatch(addMessage({ role: 'user', content: trimmed }))
+
+        const updatedRes = await updateConversation({
+          id: created._id,
+          title: generatedTitle,
+        })
+        if (updatedRes?.conversation?.title) {
+          dispatch(
+            setConversationTitle({
+              conversationId: created._id,
+              title: updatedRes.conversation.title,
+            })
+          )
+        }
+      } else {
+        dispatch(addMessage({ role: 'user', content: trimmed }))
+
+        const currentTitle = selectedConversation?.title?.trim()
+        if (!currentTitle || currentTitle === 'New Chat') {
+          dispatch(
+            setConversationTitle({
+              conversationId: activeConversationId,
+              title: generatedTitle,
+            })
+          )
+          await updateConversation({
+            id: activeConversationId,
+            title: generatedTitle,
+          })
+        }
+      }
+
+      const data = await sendMessage({
+        prompt: trimmed,
+        conversationId: activeConversationId,
+      })
+
       if (data !== null && data !== undefined) {
         dispatch(addMessage({ role: 'assistant', content: data }))
       }
@@ -57,7 +133,7 @@ function ChatInput({ value: controlledValue, setValue: setControlledValue }) {
           placeholder={
             selectedConversation
               ? 'Ask me anything...'
-              : 'Select or create a chat to start messaging...'
+              : 'Start a new conversation...'
           }
           className="w-full bg-transparent outline-none resize-none text-[14px] text-slate-200 placeholder:text-slate-600 leading-relaxed [scrollbar-width:none] [&::-webkit-scrollbar]:hidden disabled:opacity-50"
         />

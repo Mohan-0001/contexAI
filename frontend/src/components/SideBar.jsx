@@ -18,8 +18,10 @@ import { createConversation } from '../features/createConversation'
 import {
     setConversation,
     addConversation,
-    setSelectedConversation
+    setSelectedConversation,
+    clearConversations
 } from '../redux/conversationSlice'
+import { clearMessages } from '../redux/messageSlice'
 import { logout } from '../features/logOut'
 import { setUserData } from '../redux/userSlice'
 
@@ -41,6 +43,12 @@ function SideBar({ onLoginClick }) {
 
     useEffect(() => {
         let isMounted = true
+
+        if (!userData) {
+            dispatch(clearConversations())
+            dispatch(clearMessages())
+            return
+        }
 
         const getConv = async () => {
             try {
@@ -83,6 +91,8 @@ function SideBar({ onLoginClick }) {
     const handleLogOut = async () => {
         try {
             await logout()
+            dispatch(clearConversations())
+            dispatch(clearMessages())
             dispatch(setUserData(null))
         } catch (error) {
             console.log(error)

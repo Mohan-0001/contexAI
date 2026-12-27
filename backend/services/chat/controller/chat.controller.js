@@ -47,7 +47,8 @@ export const getConversations = async (req, res) => {
         const conversations = await Conversation.find({
             userId
         }).sort({
-            updatedAt: -1
+            updatedAt: -1,
+            _id: -1
         });
 
         return res.status(200).json({
@@ -68,17 +69,33 @@ export const getConversations = async (req, res) => {
 
 export const updateConversation = async (req, res) => {
     try {
-        const { id, title } = req.body
+        const { id, conversationId, title } = req.body;
+        const targetId = id || conversationId;
+        const trimmedTitle = typeof title === "string" ? title.trim() : "";
 
-        const conversation = await Conversation.findByIdAndUpdate({
-            id
-        },
+        if (!targetId || !trimmedTitle) {
+            return res.status(400).json({
+                success: false,
+                message: "Conversation ID and title are required"
+            });
+        }
+
+        const conversation = await Conversation.findByIdAndUpdate(
+            targetId,
             {
                 $set: {
-                    title: title.trim()
+                    title: trimmedTitle
                 }
-            }
-        )
+            },
+            { new: true }
+        );
+
+        if (!conversation) {
+            return res.status(404).json({
+                success: false,
+                message: "Conversation not found"
+            });
+        }
 
         return res.status(200).json({
             success: true,
