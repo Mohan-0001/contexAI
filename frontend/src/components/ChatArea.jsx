@@ -4,7 +4,7 @@ import MessageList from './MessageList'
 import ChatInput from './ChatInput'
 import { useDispatch, useSelector } from 'react-redux'
 import getMessages from '../features/getMessages'
-import { setMessages, clearMessages } from '../redux/messageSlice'
+import { setMessages, clearMessages, setArtifacts } from '../redux/messageSlice'
 import { setSkipFetchConversationId } from '../redux/conversationSlice'
 
 export default function ChatArea() {
@@ -22,6 +22,7 @@ export default function ChatArea() {
 
     if (!currentId) {
       dispatch(clearMessages())
+      dispatch(setArtifacts([]))
       return
     }
 
@@ -32,11 +33,17 @@ export default function ChatArea() {
     }
 
     dispatch(clearMessages())
+    dispatch(setArtifacts([]))
 
     const getMesg = async () => {
       const data = await getMessages(currentId)
       if (!isMounted) return
-      dispatch(setMessages(Array.isArray(data) ? data : []))
+      const messagesList = Array.isArray(data) ? data : []
+      dispatch(setMessages(messagesList))
+      const latestArtifactMessage = [...messagesList]
+        .reverse()
+        .find((msg) => Array.isArray(msg?.artifacts) && msg.artifacts.length > 0)
+      dispatch(setArtifacts(latestArtifactMessage ? latestArtifactMessage.artifacts : []))
     }
 
     getMesg()

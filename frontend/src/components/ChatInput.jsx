@@ -4,7 +4,7 @@ import sendMessage from '../features/sendMessage'
 import { createConversation } from '../features/createConversation'
 import { updateConversation } from '../features/updateConversation'
 import { useDispatch, useSelector } from 'react-redux'
-import { addMessage } from '../redux/messageSlice'
+import { addMessage, setArtifacts } from '../redux/messageSlice'
 import {
   addConversation,
   setConversationTitle,
@@ -110,11 +110,16 @@ function ChatInput({ value: controlledValue, setValue: setControlledValue }) {
 
       if (data !== null && data !== undefined) {
         const isStructured = typeof data === 'object' && !Array.isArray(data)
+        const nextArtifacts = isStructured && Array.isArray(data.artifacts) ? data.artifacts : []
+        if (nextArtifacts.length > 0) {
+          dispatch(setArtifacts(nextArtifacts))
+        }
         dispatch(
           addMessage({
             role: 'assistant',
             content: isStructured ? (data.answer ?? '') : data,
             images: isStructured && Array.isArray(data.images) ? data.images : [],
+            artifacts: nextArtifacts,
           })
         )
       }

@@ -15,6 +15,14 @@ const gemini = new ChatGoogleGenerativeAI({
     maxRetries: 2,
 })
 
+import { ChatOpenRouter } from "@langchain/openrouter";
+
+const openRouter = new ChatOpenRouter({
+  model: "deepseek/deepseek-chat-v3-0324",
+  temperature: 0,
+  maxTokens: 8192
+});
+
 export const getModel = (agent) => {
     switch (agent) {
         case "coding":
