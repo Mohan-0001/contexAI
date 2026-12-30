@@ -31,11 +31,12 @@ export const agent = async (req, res) => {
             artifacts: result.artifacts || []
         });
     } catch (error) {
+        console.error("AGENT EXECUTION ERROR:", error);
 
-    return res.status(500).json({
-        success: false,
-        message: `Agent execution failed - ${error}`
-    });
-}
+        return res.status(500).json({
+            success: false,
+            message: `Agent execution failed - ${error}`
+        });
+    }
 
 }

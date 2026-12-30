@@ -168,9 +168,9 @@ function ChatInput({ value: controlledValue, setValue: setControlledValue }) {
     },
 
     {
-      id: "image", // partially covered by autocomplete
+      id: "vision", // partially covered by autocomplete
       icon: Image, // partially covered by autocomplete
-      label: "Image", // partially covered by autocomplete
+      label: "Vision", // partially covered by autocomplete
     },
 
     {

@@ -8,19 +8,14 @@ export const getMemory = async (conversationId) => {
         const cached = await redis.get(key);
 
         if (cached) {
-            return JSON.parse(cached);
+            return typeof cached === "string" ? JSON.parse(cached) : cached;
         }
 
         const result = await getMessages(conversationId);
 
         const messages = result.messages;
 
-        await redis.set(
-            key,
-            JSON.stringify(messages),
-            "EX",
-            24 * 60 * 60
-        );
+        await redis.set(key, messages, { ex: 24 * 60 * 60 });
 
         return messages;
 

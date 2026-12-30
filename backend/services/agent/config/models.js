@@ -10,8 +10,9 @@ const groq = new ChatGroq({
 })
 
 const gemini = new ChatGoogleGenerativeAI({
-    model: "gemini-4-hydrogen",
+    model: "gemini-helium",
     temperature: 0,
+    maxOutputTokens: 65536,
     maxRetries: 2,
 })
 

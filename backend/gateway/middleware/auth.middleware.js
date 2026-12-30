@@ -13,7 +13,7 @@ const protect = async(req, res, next) => {
             return res.status(400).json({message: "session expired"})
         }
 
-        req.user = JSON.parse(session);
+        req.user = typeof session === "string" ? JSON.parse(session) : session;
 
         next();
 
