@@ -1,5 +1,5 @@
 import { generateImage } from "../config/imageGeneration.js";
-import { uploadImageToCloudinary } from "../utils/cloudinaryService.js";
+import { uploadFileToCloudinary } from "../utils/cloudinaryService.js";
 
 export const visionAgent = async (state) => {
     try {
@@ -17,8 +17,13 @@ export const visionAgent = async (state) => {
         console.log("image is generated")
         console.log(generatedImage);
 
-        const uploadedImage = await uploadImageToCloudinary(
-            generatedImage.buffer
+        const uploadedImage = await uploadFileToCloudinary(
+            generatedImage.buffer,
+            {
+                resource_type: "image",
+                folder: "contexAI/generated-images",
+                filename: `generated-image-${Date.now()}`,
+            }
         );
 
         console.log("Uploaded image:", uploadedImage);

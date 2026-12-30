@@ -18,8 +18,8 @@ export const chatAgent = async (state) => {
             Web Search Results:
 
             ${typeof state.searchResults === "string"
-                ? state.searchResults
-                : JSON.stringify(state.searchResults, null, 2)}
+            ? state.searchResults
+            : JSON.stringify(state.searchResults, null, 2)}
 
             Answer the user using only the above search results.
             `
@@ -59,8 +59,8 @@ export const chatAgent = async (state) => {
     history.forEach(msg => {
         if (msg.role == "user") {
             messages.push(new HumanMessage(msg.content))
-        } else {
-            messages.push(new AIMessage(msg.content))
+        } else if (msg.role === "assistant") {
+            messages.push(new AIMessage(msg.content));
         }
     });
 

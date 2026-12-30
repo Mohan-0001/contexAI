@@ -4,6 +4,8 @@ import remarkGfm from 'remark-gfm'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
 import { Check, Copy, ExternalLink } from 'lucide-react'
+import PdfAttachmentCard from './PdfAttachmentCard'
+import { isPdfUrl } from '../../utils/pdf'
 
 const parseMessagePayload = (content, images) => {
   let text = ''
@@ -66,6 +68,9 @@ function MessageBubble({ role, content, images = [] }) {
     [content, images]
   )
 
+  const pdfUrl = !isUser && isPdfUrl(text) ? text.trim() : null
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false)
+
   const [copiedCode, setCopiedCode] = useState('')
   const copyCode = async (code) => {
     try {
@@ -100,9 +105,17 @@ function MessageBubble({ role, content, images = [] }) {
   return (
     <div className={`flex w-full ${isUser ? 'justify-end' : 'justify-start'}`}>
       <div
-        className={`max-w-[78%] md:max-w-[72%] px-4 py-3 rounded-2xl text-[13.5px] leading-relaxed break-words ${isUser
+        className={`${
+          pdfUrl
+            ? isPreviewOpen
+              ? 'w-full max-w-[92%] md:max-w-[680px]'
+              : 'w-full max-w-[88%] md:max-w-[460px]'
+            : 'max-w-[78%] md:max-w-[72%]'
+        } px-4 py-3 rounded-2xl text-[13.5px] leading-relaxed break-words transition-all duration-200 ${isUser
             ? 'bg-gradient-to-br from-indigo-500 to-violet-700 text-white rounded-tr-sm whitespace-pre-wrap'
-            : 'bg-white/[0.04] border border-white/[0.07] text-slate-200 rounded-tl-sm'
+            : pdfUrl
+              ? 'bg-gradient-to-br from-white/[0.06] to-white/[0.025] border border-white/[0.09] text-slate-200 rounded-tl-sm shadow-lg shadow-black/20'
+              : 'bg-white/[0.04] border border-white/[0.07] text-slate-200 rounded-tl-sm'
           }`}
       >
         {visibleImages.length > 0 && (
@@ -128,6 +141,13 @@ function MessageBubble({ role, content, images = [] }) {
             ))}
           </div>
         )}
+        {pdfUrl ? (
+          <PdfAttachmentCard
+            url={pdfUrl}
+            isPreviewOpen={isPreviewOpen}
+            onTogglePreview={() => setIsPreviewOpen((prev) => !prev)}
+          />
+        ) : (
         <div className="space-y-2">
           <Markdown
             remarkPlugins={[remarkGfm]}
@@ -250,6 +270,7 @@ function MessageBubble({ role, content, images = [] }) {
             {text}
           </Markdown>
         </div>
+        )}
       </div>
     </div>
   )

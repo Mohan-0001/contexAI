@@ -29,6 +29,9 @@ export const getModel = (agent) => {
         case "coding":
             return gemini
 
+        case "pdf":
+            return gemini
+
         default:
             return groq
     }
