@@ -7,7 +7,7 @@ import getMessages from '../features/getMessages'
 import { setMessages, clearMessages, setArtifacts } from '../redux/messageSlice'
 import { setSkipFetchConversationId } from '../redux/conversationSlice'
 
-export default function ChatArea() {
+export default function ChatArea({ onLoginClick, onBillingClick }) {
   const { selectedConversation, skipFetchConversationId } = useSelector(
     (state) => state.conversation
   )
@@ -57,7 +57,12 @@ export default function ChatArea() {
     <div className="flex-1 min-w-0 h-screen flex flex-col bg-[#0d0f14] overflow-hidden">
       <Navbar />
       <MessageList onSelectPrompt={setPrompt} />
-      <ChatInput value={prompt} setValue={setPrompt} />
+      <ChatInput
+        value={prompt}
+        setValue={setPrompt}
+        onLoginClick={onLoginClick}
+        onBillingClick={onBillingClick}
+      />
     </div>
   )
 }

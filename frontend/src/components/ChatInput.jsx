@@ -1,16 +1,27 @@
-import { Paperclip, Mic, Send, Zap, MessageSquare, Code2, Presentation, Image, Globe, FileText } from 'lucide-react'
+import { Paperclip, Mic, Send, Zap, MessageSquare, Code2, Presentation, Image, Globe, FileText, Coins } from 'lucide-react'
 import { useState } from 'react'
 import sendMessage from '../features/sendMessage'
 import { createConversation } from '../features/createConversation'
 import { updateConversation } from '../features/updateConversation'
 import { useDispatch, useSelector } from 'react-redux'
 import { addMessage, setArtifacts } from '../redux/messageSlice'
+import { setUserData, updateUserCredits } from '../redux/userSlice'
 import {
   addConversation,
   setConversationTitle,
   setSelectedConversation,
   setSkipFetchConversationId,
 } from '../redux/conversationSlice'
+
+const AGENT_CREDIT_COSTS = {
+  auto: 1,
+  chat: 1,
+  search: 5,
+  coding: 10,
+  pdf: 10,
+  ppt: 10,
+  vision: 10,
+}
 
 const buildConversationTitle = (text, maxLength = 32) => {
   const normalized = text.trim().replace(/\s+/g, ' ')
@@ -32,22 +43,46 @@ const buildConversationTitle = (text, maxLength = 32) => {
   return `${title}...`
 }
 
-function ChatInput({ value: controlledValue, setValue: setControlledValue }) {
+function ChatInput({ value: controlledValue, setValue: setControlledValue, onLoginClick, onBillingClick }) {
   const [internalValue, setInternalValue] = useState('')
   const [isSending, setIsSending] = useState(false)
   const [selectedAgent, setSelectedAgent] = useState('Auto')
+  const [creditWarning, setCreditWarning] = useState(null)
   const { selectedConversation } = useSelector((state) => state.conversation)
+  const { userData } = useSelector((state) => state.user)
   const dispatch = useDispatch()
 
   const value = controlledValue !== undefined ? controlledValue : internalValue
   const setValue = setControlledValue !== undefined ? setControlledValue : setInternalValue
 
-  const canSend = Boolean(value.trim()) && !isSending
+  const selectedAgentId = selectedAgent.toLowerCase()
+  const requiredCredits = AGENT_CREDIT_COSTS[selectedAgentId] ?? 10
+  const availableCredits = userData?.credits ?? 0
+  const hasNoCredits = Boolean(userData) && availableCredits <= 0
+  const hasInsufficientForAgent = Boolean(userData) && availableCredits < requiredCredits
+
+  const canSend = Boolean(value.trim()) && !isSending && !hasNoCredits
 
   const handleSendMessage = async () => {
     const trimmed = value.trim()
     if (!trimmed || isSending) return
 
+    if (!userData) {
+      onLoginClick?.()
+      return
+    }
+
+    if (availableCredits < requiredCredits) {
+      setCreditWarning(
+        availableCredits <= 0
+          ? 'You have 0 credits remaining. Upgrade your plan to continue chatting.'
+          : `${selectedAgent} requires ${requiredCredits} credits, but you only have ${availableCredits}.`
+      )
+      onBillingClick?.()
+      return
+    }
+
+    setCreditWarning(null)
     const generatedTitle = buildConversationTitle(trimmed)
     setValue('')
     setIsSending(true)
@@ -105,10 +140,28 @@ function ChatInput({ value: controlledValue, setValue: setControlledValue }) {
       const data = await sendMessage({
         prompt: trimmed,
         conversationId: activeConversationId,
-        agent: selectedAgent.toLowerCase(),
+        agent: selectedAgentId,
       })
 
+      if (data?.insufficientCredits) {
+        dispatch(updateUserCredits({ credits: data.credits ?? 0 }))
+        setCreditWarning(data.message || 'Insufficient credits. Please buy a plan to continue.')
+        onBillingClick?.()
+        return
+      }
+
       if (data !== null && data !== undefined) {
+        if (data.user) {
+          dispatch(setUserData(data.user))
+        } else if (data.credits !== undefined) {
+          dispatch(
+            updateUserCredits({
+              credits: data.credits,
+              totalCredits: data.totalCredits,
+            })
+          )
+        }
+
         const isStructured = typeof data === 'object' && !Array.isArray(data)
         const nextArtifacts = isStructured && Array.isArray(data.artifacts) ? data.artifacts : []
         if (nextArtifacts.length > 0) {
@@ -183,6 +236,27 @@ function ChatInput({ value: controlledValue, setValue: setControlledValue }) {
 
   return (
     <div className="w-full shrink-0 px-3 md:px-5 py-4 border-t border-white/[0.06] bg-[#0d0f14]">
+      {(hasNoCredits || hasInsufficientForAgent || creditWarning) && (
+        <div className="max-w-4xl mx-auto mb-3 flex items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
+          <div className="flex items-center gap-2">
+            <Coins size={15} className="text-amber-400 shrink-0" />
+            <span>
+              {creditWarning ||
+                (hasNoCredits
+                  ? 'You have 0 credits left. Buy a plan to continue chatting.'
+                  : `${selectedAgent} requires ${requiredCredits} credits (you have ${availableCredits}).`)}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={onBillingClick}
+            className="shrink-0 rounded-lg bg-gradient-to-r from-indigo-500 to-violet-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:brightness-110 transition-all cursor-pointer"
+          >
+            Buy Credits
+          </button>
+        </div>
+      )}
+
       <div className="max-w-4xl mx-auto flex flex-col gap-2 bg-white/[0.03] border border-white/[0.07] focus-within:border-indigo-500/40 rounded-2xl px-4 pt-3.5 pb-3 transition-colors duration-150">
         <div className="flex w-[80%] gap-2 pr-2 flex-wrap">
           {agents.map((agent) => {
@@ -190,7 +264,11 @@ function ChatInput({ value: controlledValue, setValue: setControlledValue }) {
             const Icon = agent.icon;
             return (
               <div
-                onClick={() => setSelectedAgent(agent.label)}
+                key={agent.id}
+                onClick={() => {
+                  setSelectedAgent(agent.label);
+                  setCreditWarning(null);
+                }}
                 className={`flex-shrink-0 cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium border transition-all ${isActive
                   ? "bg-gradient-to-r from-indigo-500 to-violet-600 text-white border-[0_1px_8px_rgba(99,102,241,.35)]" // shadow-[...] clipped on right edge
                   : "bg-white/[0.03] text-slate-400 border-white/[0.06] hover:bg-white/" // hover target clipped by PiP overlay
@@ -214,11 +292,13 @@ function ChatInput({ value: controlledValue, setValue: setControlledValue }) {
           onKeyDown={handleKeyDown}
           value={value}
           rows={3}
-          disabled={isSending}
+          disabled={isSending || hasNoCredits}
           placeholder={
-            selectedConversation
-              ? 'Ask me anything...'
-              : 'Start a new conversation...'
+            hasNoCredits
+              ? 'Out of credits — upgrade your plan to continue chatting...'
+              : selectedConversation
+                ? 'Ask me anything...'
+                : 'Start a new conversation...'
           }
           className="w-full bg-transparent outline-none resize-none text-[14px] text-slate-200 placeholder:text-slate-600 leading-relaxed [scrollbar-width:none] [&::-webkit-scrollbar]:hidden disabled:opacity-50"
         />

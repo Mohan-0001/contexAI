@@ -9,12 +9,14 @@ import { setUserData } from "../redux/userSlice.js"
 import SideBar from "../components/SideBar.jsx"
 import ChatArea from "../components/ChatArea.jsx"
 import Artifact from "../components/Artifact.jsx"
+import BillingModal from "../components/BillingModal.jsx"
 
 const Home = () => {
 
   const { userData } = useSelector(state => state.user)
   const dispatch = useDispatch()
   const [showLogin, setShowLogin] = useState(false)
+  const [showBilling, setShowBilling] = useState(false)
 
   const handleLogin = async (token) => {
     try {
@@ -38,9 +40,22 @@ const Home = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex h-screen w-screen overflow-hidden bg-[#0d0f14]">
-      <SideBar onLoginClick={() => setShowLogin(true)} />
-      <ChatArea />
+      <SideBar
+        onLoginClick={() => setShowLogin(true)}
+        onBillingClick={() => setShowBilling(true)}
+      />
+      <ChatArea
+        onLoginClick={() => setShowLogin(true)}
+        onBillingClick={() => setShowBilling(true)}
+      />
       <Artifact />
+
+      {userData && (
+        <BillingModal
+          isOpen={showBilling}
+          onClose={() => setShowBilling(false)}
+        />
+      )}
 
       {!userData && showLogin && (
         <div

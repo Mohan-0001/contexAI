@@ -25,7 +25,7 @@ import { clearMessages } from '../redux/messageSlice'
 import { logout } from '../features/logOut'
 import { setUserData } from '../redux/userSlice'
 
-function SideBar({ onLoginClick }) {
+function SideBar({ onLoginClick, onBillingClick }) {
     const [collapse, setCollapse] = useState(false)
     const [imageError, setImageError] = useState(false)
 
@@ -216,7 +216,8 @@ function SideBar({ onLoginClick }) {
                     {userData && (
                         <button
                             type="button"
-                            title="Credits"
+                            title={`Credits (${userData?.credits ?? 0})`}
+                            onClick={onBillingClick}
                             className="
                                 flex items-center justify-center
                                 w-9 h-9 rounded-xl
@@ -319,7 +320,7 @@ function SideBar({ onLoginClick }) {
                         border border-indigo-500/20
                         px-2 py-0.5 rounded-full
                     ">
-                        Free
+                        {userData?.plan || 'Free'}
                     </span>
 
                     <button
@@ -472,10 +473,11 @@ function SideBar({ onLoginClick }) {
                                     {userData?.name || 'user'}
                                 </p>
 
-                                <p className="
-                                    text-[11px] text-slate-600 mt-0.5
-                                ">
-                                    Free Plan
+                                <p className={`
+                                    text-[11px] mt-0.5 capitalize
+                                    ${(userData?.credits ?? 0) <= 0 ? 'text-amber-400' : 'text-slate-500'}
+                                `}>
+                                    {userData?.plan || 'free'} Plan · {userData?.credits ?? 0} credits
                                 </p>
                             </div>
 
@@ -484,10 +486,12 @@ function SideBar({ onLoginClick }) {
                                 <button
                                     type="button"
                                     aria-label="Credits"
+                                    title="Credits & Plans"
+                                    onClick={onBillingClick}
                                     className="
                                         flex items-center justify-center
                                         w-8 h-8 rounded-lg
-                                        text-yellow-600
+                                        text-yellow-500
                                         hover:text-yellow-400
                                         hover:bg-yellow-500/10
                                         transition-all duration-200
