@@ -32,6 +32,8 @@ export const getModel = (agent) => {
         case "pdf":
             return gemini
 
+        case "ppt":
+            return gemini
         default:
             return groq
     }

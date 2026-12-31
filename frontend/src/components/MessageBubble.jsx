@@ -5,7 +5,9 @@ import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
 import { Check, Copy, ExternalLink } from 'lucide-react'
 import PdfAttachmentCard from './PdfAttachmentCard'
+import PptAttachmentCard from './PptAttachmentCard'
 import { isPdfUrl } from '../../utils/pdf'
+import { isPptUrl } from '../../utils/ppt'
 
 const parseMessagePayload = (content, images) => {
   let text = ''
@@ -69,6 +71,8 @@ function MessageBubble({ role, content, images = [] }) {
   )
 
   const pdfUrl = !isUser && isPdfUrl(text) ? text.trim() : null
+  const pptUrl = !isUser && isPptUrl(text) ? text.trim() : null
+  const hasAttachment = Boolean(pdfUrl || pptUrl)
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
 
   const [copiedCode, setCopiedCode] = useState('')
@@ -106,14 +110,14 @@ function MessageBubble({ role, content, images = [] }) {
     <div className={`flex w-full ${isUser ? 'justify-end' : 'justify-start'}`}>
       <div
         className={`${
-          pdfUrl
+          hasAttachment
             ? isPreviewOpen
               ? 'w-full max-w-[92%] md:max-w-[680px]'
               : 'w-full max-w-[88%] md:max-w-[460px]'
             : 'max-w-[78%] md:max-w-[72%]'
         } px-4 py-3 rounded-2xl text-[13.5px] leading-relaxed break-words transition-all duration-200 ${isUser
             ? 'bg-gradient-to-br from-indigo-500 to-violet-700 text-white rounded-tr-sm whitespace-pre-wrap'
-            : pdfUrl
+            : hasAttachment
               ? 'bg-gradient-to-br from-white/[0.06] to-white/[0.025] border border-white/[0.09] text-slate-200 rounded-tl-sm shadow-lg shadow-black/20'
               : 'bg-white/[0.04] border border-white/[0.07] text-slate-200 rounded-tl-sm'
           }`}
@@ -144,6 +148,12 @@ function MessageBubble({ role, content, images = [] }) {
         {pdfUrl ? (
           <PdfAttachmentCard
             url={pdfUrl}
+            isPreviewOpen={isPreviewOpen}
+            onTogglePreview={() => setIsPreviewOpen((prev) => !prev)}
+          />
+        ) : pptUrl ? (
+          <PptAttachmentCard
+            url={pptUrl}
             isPreviewOpen={isPreviewOpen}
             onTogglePreview={() => setIsPreviewOpen((prev) => !prev)}
           />
